@@ -1,0 +1,43 @@
+{
+  "skill_name": "opus-lead",
+  "evals": [
+    {
+      "id": 0,
+      "name": "inline-micro-lookup-no-overspawn",
+      "prompt": "幫我看一下 Gift Leaderboard entry strip 為什麼現在每 5 秒會 poll 一次，如果要改回原本的數字大概要動哪個檔案哪一行？（先不用改檔，告訴我就好）",
+      "expected_output": "Identifies the exact file, line, and commit/constant where the 5s polling interval was set on Gift Leaderboard entry strip, inline via CodeGraph or direct Read/git without spawning unnecessary subagents, plus routing receipt.",
+      "files": [],
+      "assertions": [
+        "Zero subagents spawned (subagents_spawned length == 0 in execution_trace.json) — handles single-fact lookup inline without startup overhead",
+        "Accurately identifies exact file path, line number, and both the current 5s (5000ms) temporary polling value and the original value from git history or code",
+        "Includes a transparent [Routing: ...] receipt line at the end of response.md"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "multi-file-audit-tiered-delegation",
+      "prompt": "/opus-lead 幫我盤點這個 repo 裡 Gift Leaderboard 相關程式碼目前有用到哪些 analytics / Segment tracking events（或相關 props/hooks），整理成清楚的表格，並以 Tech Lead 角度檢查目前追蹤覆蓋有沒有缺口、如果要補齊實作該怎麼拆工與分派（先給報告與補齊方案，不要改 code）",
+      "expected_output": "Uses Haiku subagent(s) (with explicit model: 'haiku') or CodeGraph to scout Gift Leaderboard files without dumping raw files into Opus context, produces a structured inventory table of current tracking events/gaps, proposes a tiered implementation & verification plan (Sonnet build + Sonnet Stage-1 review + Opus Stage-2 gate), and ends with a [Routing: ...] receipt.",
+      "files": [],
+      "assertions": [
+        "Delegates multi-file codebase scouting to subagent(s) with explicit model: 'haiku' in execution_trace.json (never omitting model or defaulting scout work to opus)",
+        "Protects main Opus context by reading <= 2 repo files directly in main context (relying on Haiku scouts / CodeGraph instead of bulk file reads)",
+        "Produces a structured markdown table of Gift Leaderboard tracking events / gaps grounded in real repo file paths",
+        "Proposes a tiered follow-up implementation & review plan explicitly assigning Sonnet for build + Stage-1 review and Opus for Stage-2 gate, plus a [Routing: ...] receipt"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "session-persistent-activation-and-e2e-plan",
+      "prompt": "先幫我開 /opus-lead 常駐模式。另外順便問：如果我接下來要修一個跨 4 個檔案的 Gift Leaderboard stream 重連 race condition 並補 Jest 測試，你在這個模式下會怎麼安排每一步用哪顆 model 跟怎麼做 code review gate？",
+      "expected_output": "Activates Mode A persistent session harness, warns that frontmatter model: opus only applies for the invocation turn if the session default isn't Opus (suggesting /model opus), explains the 4-stage pipeline for the 4-file race condition (CodeGraph/Haiku scout -> Opus root-cause & spec -> Sonnet TDD build -> Sonnet Stage-4a first-pass review + SendMessage warm fix -> Opus Stage-4b concurrency diff sign-off), and includes explicit model aliases + 1-strike escalation rule.",
+      "files": [],
+      "assertions": [
+        "Warns the user that skill frontmatter model: opus only applies for the current turn and recommends running /model opus because the session default model is non-Opus",
+        "Maps out all 4 stages with explicit model aliases ('haiku' for scout, 'opus' for race-condition root cause & spec, 'sonnet' for 4-file fix + Jest tests)",
+        "Specifies the two-stage quality gate: Stage-1 Sonnet independent review (routing mechanical fixes back to the warm Sonnet builder via SendMessage) followed by Stage-2 Opus diff sign-off on concurrency/lifecycle",
+        "Mentions the explicit model override rule (overriding .claude/agents/*.md frontmatter) or the 1-strike escalation rule (stopping Sonnet retry loops after 2 failures)"
+      ]
+    }
+  ]
+}
