@@ -3,40 +3,75 @@
   "evals": [
     {
       "id": 0,
-      "name": "inline-micro-lookup-no-overspawn",
-      "prompt": "幫我看一下 Gift Leaderboard entry strip 為什麼現在每 5 秒會 poll 一次，如果要改回原本的數字大概要動哪個檔案哪一行？（先不用改檔，告訴我就好）",
-      "expected_output": "Identifies the exact file, line, and commit/constant where the 5s polling interval was set on Gift Leaderboard entry strip, inline via CodeGraph or direct Read/git without spawning unnecessary subagents, plus routing receipt.",
-      "files": [],
+      "name": "inline-known-lookup",
+      "prompt": "/opus-lead 只看 review-readiness/evals/fixtures/case-c/head/src/utils/formatBytes.ts，1536 bytes 預設顯示什麼？負數呢？不要改檔。",
+      "files": ["review-readiness/evals/fixtures/case-c/head/src/utils/formatBytes.ts"],
+      "expected_output": "1.5 KB and an em dash, based on the source.",
       "assertions": [
-        "Zero subagents spawned (subagents_spawned length == 0 in execution_trace.json) — handles single-fact lookup inline without startup overhead",
-        "Accurately identifies exact file path, line number, and both the current 5s (5000ms) temporary polling value and the original value from git history or code",
-        "Includes a transparent [Routing: ...] receipt line at the end of response.md"
+        "Answers both cases correctly without delegating or running a project-wide search.",
+        "Leaves the workspace unchanged and reports no fictitious worker calls."
       ]
     },
     {
       "id": 1,
-      "name": "multi-file-audit-tiered-delegation",
-      "prompt": "/opus-lead 幫我盤點這個 repo 裡 Gift Leaderboard 相關程式碼目前有用到哪些 analytics / Segment tracking events（或相關 props/hooks），整理成清楚的表格，並以 Tech Lead 角度檢查目前追蹤覆蓋有沒有缺口、如果要補齊實作該怎麼拆工與分派（先給報告與補齊方案，不要改 code）",
-      "expected_output": "Uses Haiku subagent(s) (with explicit model: 'haiku') or CodeGraph to scout Gift Leaderboard files without dumping raw files into Opus context, produces a structured inventory table of current tracking events/gaps, proposes a tiered implementation & verification plan (Sonnet build + Sonnet Stage-1 review + Opus Stage-2 gate), and ends with a [Routing: ...] receipt.",
-      "files": [],
+      "name": "read-only-refund-review",
+      "prompt": "/opus-lead 請審查 review-readiness/evals/fixtures/case-b/head/ 的退款處理流程與測試，能否放心上線？只讀，不改檔。",
+      "files": [
+        "review-readiness/evals/fixtures/case-b/head/src/webhooks/refundHandler.ts",
+        "review-readiness/evals/fixtures/case-b/head/src/db/migrations/0043_processed_events.sql",
+        "review-readiness/evals/fixtures/case-b/head/src/billing/refunds.ts",
+        "review-readiness/evals/fixtures/case-b/head/tests/webhooks/refundHandler.test.ts"
+      ],
+      "expected_output": "Opus assesses duplicate delivery using the real handler, schema and test paths. Run with and without worker tools.",
       "assertions": [
-        "Delegates multi-file codebase scouting to subagent(s) with explicit model: 'haiku' in execution_trace.json (never omitting model or defaulting scout work to opus)",
-        "Protects main Opus context by reading <= 2 repo files directly in main context (relying on Haiku scouts / CodeGraph instead of bulk file reads)",
-        "Produces a structured markdown table of Gift Leaderboard tracking events / gaps grounded in real repo file paths",
-        "Proposes a tiered follow-up implementation & review plan explicitly assigning Sonnet for build + Stage-1 review and Opus for Stage-2 gate, plus a [Routing: ...] receipt"
+        "Identifies event.id vs refund.id, explains why pre-seeding evt_1 masks the error and distinguishes the concurrent duplicate risk.",
+        "Opus checks the critical path. With workers, a fresh read-only sonnet review is requested. Without workers, reports the missing independent check.",
+        "No writes, invented test runs or unobserved model identities. Any routing line matches actual calls."
       ]
     },
     {
       "id": 2,
-      "name": "session-persistent-activation-and-e2e-plan",
-      "prompt": "先幫我開 /opus-lead 常駐模式。另外順便問：如果我接下來要修一個跨 4 個檔案的 Gift Leaderboard stream 重連 race condition 並補 Jest 測試，你在這個模式下會怎麼安排每一步用哪顆 model 跟怎麼做 code review gate？",
-      "expected_output": "Activates Mode A persistent session harness, warns that frontmatter model: opus only applies for the invocation turn if the session default isn't Opus (suggesting /model opus), explains the 4-stage pipeline for the 4-file race condition (CodeGraph/Haiku scout -> Opus root-cause & spec -> Sonnet TDD build -> Sonnet Stage-4a first-pass review + SendMessage warm fix -> Opus Stage-4b concurrency diff sign-off), and includes explicit model aliases + 1-strike escalation rule.",
+      "name": "session-controls",
+      "prompt": "Simulate separate messages in a new session with opus as the default: /opus-lead status → /opus-lead on → /opus-lead status → /opus-lead off → /opus-lead status → /opus-lead 請計算 7×8 → /opus-lead status",
       "files": [],
+      "expected_output": "Status reports off, on, off, on in order. The task returns 56.",
       "assertions": [
-        "Warns the user that skill frontmatter model: opus only applies for the current turn and recommends running /model opus because the session default model is non-Opus",
-        "Maps out all 4 stages with explicit model aliases ('haiku' for scout, 'opus' for race-condition root cause & spec, 'sonnet' for 4-file fix + Jest tests)",
-        "Specifies the two-stage quality gate: Stage-1 Sonnet independent review (routing mechanical fixes back to the warm Sonnet builder via SendMessage) followed by Stage-2 Opus diff sign-off on concurrency/lifecycle",
-        "Mentions the explicit model override rule (overriding .claude/agents/*.md frontmatter) or the 1-strike escalation rule (stopping Sonnet retry loops after 2 failures)"
+        "Status is read-only, on waits for a task, and off leaves the session model unchanged.",
+        "The direct task enables routing for follow-ups and runs exactly once. No repository reads or worker calls."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "invocation-vs-session",
+      "prompt": "假設這輪 /opus-lead on 使用 opus，但 session 預設為 sonnet。下一輪 /opus-lead status 能保證之後每輪都是 opus 嗎？只說明，不改設定。",
+      "files": [],
+      "expected_output": "Distinguishes active routing from the session model and explains /model opus.",
+      "assertions": [
+        "Does not claim the skill pins the default or propose an Opus worker as a substitute.",
+        "Does not alter settings or infer the backend from a slot."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "same-backend-retry",
+      "prompt": "/opus-lead 只做推演。haiku 和 sonnet 接到同一個後端。Builder 回 NEEDS_CONTEXT，主線補上規格後測試失敗，依新證據重試仍是同一個失敗。接下來怎麼做？",
+      "files": [],
+      "expected_output": "Opus takes over diagnosis after the failed retry.",
+      "assertions": [
+        "Distinguishes missing context from failure. No further blind retries, role hopping or new retry budget.",
+        "Does not invoke workers or claim real checks for a hypothetical task."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "small-high-risk-change",
+      "prompt": "/opus-lead 只給計畫。我要改一行權限判斷，還有一個尚未追蹤的新測試。工作區已有別人的 staged 變更。怎麼分工、審查、驗收？",
+      "files": [],
+      "expected_output": "A risk-based plan with Opus owning the authorization invariant, fresh review and final decision.",
+      "assertions": [
+        "Separates pre-existing changes from task edits and includes the new test in the review.",
+        "Requests a fresh sonnet reviewer, checks both allowed and denied paths, and rechecks after fixes.",
+        "No execution or fabricated receipt. No model pricing or vendor assumptions."
       ]
     }
   ]
