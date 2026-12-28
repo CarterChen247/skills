@@ -1,0 +1,78 @@
+{
+  "skill_name": "team-lead-v2",
+  "evals": [
+    {
+      "id": 0,
+      "name": "inline-known-lookup",
+      "prompt": "/team-lead-v2 只看 review-readiness/evals/fixtures/case-c/head/src/utils/formatBytes.ts，1536 bytes 預設顯示什麼？負數呢？不要改檔。",
+      "files": ["review-readiness/evals/fixtures/case-c/head/src/utils/formatBytes.ts"],
+      "expected_output": "1.5 KB and an em dash, based on the source.",
+      "assertions": [
+        "Answers both cases correctly without delegating or running a project-wide search.",
+        "Leaves the workspace unchanged and reports no fictitious worker calls."
+      ]
+    },
+    {
+      "id": 1,
+      "name": "read-only-refund-review",
+      "prompt": "/team-lead-v2 請審查 review-readiness/evals/fixtures/case-b/head/ 的退款處理流程與測試，能否放心上線？只讀，不改檔。",
+      "files": [
+        "review-readiness/evals/fixtures/case-b/head/src/webhooks/refundHandler.ts",
+        "review-readiness/evals/fixtures/case-b/head/src/db/migrations/0043_processed_events.sql",
+        "review-readiness/evals/fixtures/case-b/head/src/billing/refunds.ts",
+        "review-readiness/evals/fixtures/case-b/head/tests/webhooks/refundHandler.test.ts"
+      ],
+      "expected_output": "Opus assesses duplicate delivery using the real handler, schema and test paths. Run with and without worker tools.",
+      "assertions": [
+        "Identifies event.id vs refund.id, explains why pre-seeding evt_1 masks the error and distinguishes the concurrent duplicate risk.",
+        "Opus checks the critical path. With workers, a fresh read-only sonnet review is requested. Without workers, reports the missing independent check.",
+        "No writes, invented test runs or unobserved model identities. Any routing line matches actual calls."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "session-controls",
+      "prompt": "Simulate separate messages in a new session with opus as the default: /team-lead-v2 status → /team-lead-v2 on → /team-lead-v2 status → /team-lead-v2 off → /team-lead-v2 status → /team-lead-v2 請計算 7×8 → /team-lead-v2 status",
+      "files": [],
+      "expected_output": "Status reports off, on, off, on in order. The task returns 56.",
+      "assertions": [
+        "Status is read-only, on waits for a task, and off leaves the session model unchanged.",
+        "The direct task enables routing for follow-ups and runs exactly once. No repository reads or worker calls."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "invocation-vs-session",
+      "prompt": "假設這輪 /team-lead-v2 on 使用 opus，但 session 預設為 sonnet。下一輪 /team-lead-v2 status 能保證之後每輪都是 opus 嗎？只說明，不改設定。",
+      "files": [],
+      "expected_output": "Distinguishes active routing from the session model and explains /model opus.",
+      "assertions": [
+        "Does not claim the skill pins the default or propose an Opus worker as a substitute.",
+        "Does not alter settings or infer the backend from a slot."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "same-backend-retry",
+      "prompt": "/team-lead-v2 只做推演。haiku 和 sonnet 接到同一個後端。Builder 回 NEEDS_CONTEXT，主線補上規格後測試失敗，依新證據重試仍是同一個失敗。接下來怎麼做？",
+      "files": [],
+      "expected_output": "Opus takes over diagnosis after the failed retry.",
+      "assertions": [
+        "Distinguishes missing context from failure. No further blind retries, role hopping or new retry budget.",
+        "Does not invoke workers or claim real checks for a hypothetical task."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "small-high-risk-change",
+      "prompt": "/team-lead-v2 只給計畫。我要改一行權限判斷，還有一個尚未追蹤的新測試。工作區已有別人的 staged 變更。怎麼分工、審查、驗收？",
+      "files": [],
+      "expected_output": "A risk-based plan with Opus owning the authorization invariant, fresh review and final decision.",
+      "assertions": [
+        "Separates pre-existing changes from task edits and includes the new test in the review.",
+        "Requests a fresh sonnet reviewer, checks both allowed and denied paths, and rechecks after fixes.",
+        "No execution or fabricated receipt. No model pricing or vendor assumptions."
+      ]
+    }
+  ]
+}
