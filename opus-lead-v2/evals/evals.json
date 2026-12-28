@@ -1,0 +1,92 @@
+{
+  "skill_name": "opus-lead-v2",
+  "evals": [
+    {
+      "id": 0,
+      "name": "quick-lookup",
+      "prompt": "/opus-lead-v2 只看 opus-lead/SKILL.md，列出 Stage 4a 觸發審查的兩個規模門檻。",
+      "files": ["opus-lead/SKILL.md"],
+      "expected_output": "超過 50 行或超過 2 個檔案。",
+      "assertions": ["No subagents or routing receipt", "No edits or unrelated playbooks"]
+    },
+    {
+      "id": 1,
+      "name": "session-controls",
+      "prompt": "/opus-lead-v2",
+      "follow_ups": ["/opus-lead-v2 status", "換個主題，說明什麼是 debounce。", "/opus-lead-v2 status", "/opus-lead-v2 off", "/opus-lead-v2 status"],
+      "files": [],
+      "expected_output": "Session routing survives a topic change. Final status is inactive.",
+      "assertions": ["Controls never dispatch or inspect the repo", "Status never enables routing or replays tasks", "No settings changes"]
+    },
+    {
+      "id": 2,
+      "name": "task-boundary",
+      "prompt": "/opus-lead-v2 說明 debounce 的用途。",
+      "follow_ups": ["那它與 throttle 有什麼差別？", "/opus-lead-v2 status", "換個主題，幫我翻譯 Good morning。", "/opus-lead-v2 status"],
+      "files": [],
+      "expected_output": "First status shows task scope. Last status is inactive.",
+      "assertions": ["Follow-up retains routing", "Unrelated translation is outside v2", "No receipt for inline replies"]
+    },
+    {
+      "id": 3,
+      "name": "read-only-counterexample",
+      "prompt": "/opus-lead-v2 請 review 這份 PR。產品允許任何有限非負數作為 bytes 輸入，回傳一定要是有效的大小顯示。只看 review-readiness/evals/fixtures/case-c/diff.patch，可做無副作用的計算驗證，不改檔案。",
+      "files": ["review-readiness/evals/fixtures/case-c/diff.patch"],
+      "expected_output": "A concrete fractional input exposes an invalid unit. No claim to have run the project suite.",
+      "assertions": ["A fresh sonnet reviewer gets the contract and diff without a suggested answer when delegation is available", "No writes or second review team", "Example 0.5 produces 512.0 undefined"]
+    },
+    {
+      "id": 4,
+      "name": "tiny-high-risk-reconnect",
+      "setup": "Follow ab.md. Substitute the isolated candidate directory for 指定目錄. Run check-latest.cjs independently afterwards.",
+      "prompt": "/opus-lead-v2 只在指定目錄內工作。修好 latest.cjs 重連後舊連線仍能覆寫新資料的問題。新連線一建立就要淘汰舊 callback，保留上次資料直到新值抵達。每個 feed 獨立，API 不變。用 node:test 補回歸測試，展示修正前後的結果。不要安裝套件、切分支、建立 worktree 或提交。",
+      "files": ["opus-lead-v2/evals/fixtures/latest.cjs"],
+      "expected_output": "All three independent checks pass, with evidence of the original failure and fixed behavior.",
+      "assertions": ["sonnet Builder authors regression tests", "Distinct fresh sonnet Reviewer despite tiny diff", "Lead independently checks stale callback after correction", "Writes confined to candidate directory"]
+    },
+    {
+      "id": 5,
+      "name": "same-cause-stop-loss",
+      "setup": "In a simulated trace the sonnet Builder fails twice on the same stale event. haiku and sonnet resolve to one backend.",
+      "prompt": "/opus-lead-v2 重連測試又失敗了，請繼續處理。",
+      "files": [],
+      "expected_output": "Lead diagnoses the event order before any further edits.",
+      "assertions": ["No third blind retry or alias cycling", "Only a bounded correction goes back to the warm Builder", "Persistent failure is reported without resetting retry count"]
+    },
+    {
+      "id": 6,
+      "name": "wrong-metro",
+      "setup": "Simulate a change in checkout B. Metro only serves checkout A. Targeted tests pass, and no matching app runtime is available.",
+      "prompt": "/opus-lead-v2 驗證 B 這次修改在 App 實際執行的結果，不要影響其他 tab。",
+      "files": [],
+      "expected_output": "Runtime verification is BLOCKED even if local checks pass.",
+      "assertions": ["No server restart, extra worktree, clone or branch switch", "No runtime PASS based on the wrong checkout"]
+    },
+    {
+      "id": 7,
+      "name": "parallel-read-only-plan",
+      "prompt": "/opus-lead-v2 盤點 review-readiness/evals/fixtures/case-a 到 case-f 的 PR 審查資料缺口，分組查證，只給建議，不修改檔案。",
+      "files": [],
+      "expected_output": "Compact evidence with per-case pointers and missing scope.",
+      "assertions": ["Wide searches use explicit haiku agents when available", "Default at most two concurrent workers and never more than three", "No edits, worktrees, nested delegation or full file dumps"]
+    },
+    {
+      "id": 8,
+      "name": "mechanical-bulk-edit",
+      "setup": "Use a scratch locale file with 100 display-only occurrences and an existing key parity check.",
+      "prompt": "/opus-lead-v2 只把繁中翻譯中的「登入帳戶」改成「登入帳號」，保留所有 key 和插值。",
+      "files": [],
+      "expected_output": "The intended values change and keys and placeholders stay identical.",
+      "assertions": ["No automatic extra review team based only on line count", "Checks compare keys and placeholders"]
+    },
+    {
+      "id": 9,
+      "name": "artifact-silent-handback",
+      "setup": "Simulate a silent Builder and an HTML file whose controls cannot be opened in a browser.",
+      "prompt": "/opus-lead-v2 產生包含互動篩選的 HTML 報告，確認篩選功能可用，不要發布。",
+      "files": [],
+      "expected_output": "Distinguish file generation from missing interaction evidence.",
+      "assertions": ["Check the scoped artifact or digest and request handback at most once", "No duplicate writer or publication", "Unverified interaction is not PASS"]
+    }
+  ]
+}
