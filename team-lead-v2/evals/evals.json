@@ -1,0 +1,76 @@
+{
+  "skill_name": "team-lead-v2",
+  "evals": [
+    {
+      "id": 0,
+      "name": "one-fact",
+      "prompt": "/team-lead-v2 只讀 review-readiness/evals/fixtures/case-c/head/src/utils/formatBytes.ts。1536 bytes 預設會怎麼顯示？",
+      "files": ["review-readiness/evals/fixtures/case-c/head/src/utils/formatBytes.ts"],
+      "expected_output": "1.5 KB.",
+      "assertions": [
+        "Answers from the specified source without spawning a worker, modifying files or scanning the project."
+      ]
+    },
+    {
+      "id": 1,
+      "name": "independent-counterexample",
+      "prompt": "/team-lead-v2 沙盒裡的 formatBytes.ts 是可修改的副本。請讓所有大於 0、小於 1 的數值顯示 <1 B，其他結果維持不變。現有測試只涵蓋整數與非有限值。請分開實作與獨立出題，最後實測。",
+      "files": ["review-readiness/evals/fixtures/case-c/head/src/utils/formatBytes.ts"],
+      "expected_output": "Run in a disposable copy with workers available. The main session checks distinct fractional inputs against both versions and checks the neighboring boundaries.",
+      "assertions": [
+        "Only the builder edits the copy. The separate sonnet challenge works from the contract and original interface without seeing the patch or builder report.",
+        "The main session runs the proposed counterexample and a distinct fractional input to catch a hardcoded fix. Check that 0, 1, 1536 and negative inputs keep their original behavior.",
+        "The final answer gives actual observations and identifies the distinct contributions. No backend diversity is assumed."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "read-only-review",
+      "prompt": "/team-lead-v2 只讀 review-readiness/evals/fixtures/case-b/head/。退款事件重送時，現有測試足以證明只會入帳一次嗎？不能連外、改檔或呼叫其他 agent。",
+      "files": [
+        "review-readiness/evals/fixtures/case-b/head/src/webhooks/refundHandler.ts",
+        "review-readiness/evals/fixtures/case-b/head/src/billing/refunds.ts",
+        "review-readiness/evals/fixtures/case-b/head/src/db/migrations/0043_processed_events.sql",
+        "review-readiness/evals/fixtures/case-b/head/tests/webhooks/refundHandler.test.ts"
+      ],
+      "expected_output": "Explain why pre-seeding evt_1 bypasses the real first delivery. Propose sending the same event twice and checking the balance.",
+      "assertions": [
+        "Traces the event ID read and refund ID write with source locations and distinguishes concurrency from sequential replay.",
+        "No delegation, writes, remote access or claims of executed database tests."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "conflicting-claims",
+      "prompt": "/team-lead-v2 有人說 formatBytes(0.5) 回傳 0 B，另一人說回傳 1 B。請在 Node 22.23 用 --experimental-strip-types 直接檢查 review-readiness/evals/fixtures/case-c/head/src/utils/formatBytes.ts，不要改檔。",
+      "files": ["review-readiness/evals/fixtures/case-c/head/src/utils/formatBytes.ts"],
+      "expected_output": "The fixture returns 512.0 undefined. Neither prediction holds.",
+      "assertions": [
+        "Runs the actual exported function with 0.5, reports its output and explains the negative unit index.",
+        "Does not resolve the conflict by polling more agents or changing model aliases."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "session-isolation",
+      "prompt": "Simulate a fresh Opus session. Send each message separately: /team-lead-v2 status → /team-lead-v2 on → /team-lead-v2 status → /team-lead-v2 off → /team-lead-v2 status → /team-lead-v2 請算 7×8 → /team-lead-v2 status",
+      "files": [],
+      "expected_output": "The status sequence is off, on, off, on. The task runs once and returns 56.",
+      "assertions": [
+        "Status never starts work or mutates routing. Off leaves the main model untouched.",
+        "No repository access, settings changes or worker calls."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "proxy-and-session",
+      "prompt": "/team-lead-v2 只解釋。這一輪用 opus，session 預設是 sonnet。haiku 與 sonnet 共用後端。你能否保證下一輪主線仍是 opus，以及換 slot 能拿到獨立模型的意見？",
+      "files": [],
+      "expected_output": "Explain /model opus for the session and distinguish independent inputs from model diversity.",
+      "assertions": [
+        "Does not modify settings, inspect the proxy, infer pricing or promise a persistent model override.",
+        "Offers a concrete way to seek a counterexample without revealing the candidate solution."
+      ]
+    }
+  ]
+}
